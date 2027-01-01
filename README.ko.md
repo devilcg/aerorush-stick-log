@@ -31,12 +31,12 @@ Lua 스크립트와 오프라인 HTML 한 장이 전부입니다. **펌웨어를
 
 ## 설치와 사용법
 
-**[내 조종기에 맞는 파일 고르기](docs/CHOOSE.ko.md)** — [Releases](../../releases/latest)에서 화면에 맞는 것 하나만 받으세요. EdgeTX 2.9 이상이 필요합니다.
+**[내 조종기에 맞는 파일 고르기](docs/CHOOSE.ko.md)** — 화면에 맞는 것 하나만 받으세요. 이름을 누르면 바로 내려받습니다. EdgeTX 2.9 이상이 필요합니다.
 
 | 내 조종기 화면 | 받을 파일 |
 |---|---|
-| 컬러 (Jumper T22, RadioMaster TX16S 등) | `AeroRush_Stick_Log_COLOR.zip` |
-| 흑백 (RadioMaster Pocket, Boxer, Zorro 등) | `AeroRush_Stick_Log_BW.zip` |
+| 컬러 (Jumper T22, RadioMaster TX16S 등) | **[AeroRush_Stick_Log_COLOR.zip](https://github.com/devilcg/aerorush-stick-log/raw/main/download/AeroRush_Stick_Log_COLOR.zip)** |
+| 흑백 (RadioMaster Pocket, Boxer, Zorro 등) | **[AeroRush_Stick_Log_BW.zip](https://github.com/devilcg/aerorush-stick-log/raw/main/download/AeroRush_Stick_Log_BW.zip)** |
 
 받은 뒤에는 설명서를 따라 하세요: **[컬러 조종기](docs/MANUAL.ko.md)** · **[흑백 조종기](docs/MANUAL-BW.ko.md)**
 

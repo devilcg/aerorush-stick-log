@@ -6,8 +6,8 @@
 
 | 내 조종기 화면 | 받을 파일 | 복사할 폴더 | 설명서 |
 |---|---|---|---|
-| **컬러 화면** | `AeroRush_Stick_Log_COLOR.zip` | `sdcard-color` 안의 `SCRIPTS`, `WIDGETS` | [컬러 설명서](MANUAL.ko.md) |
-| **흑백 화면** | `AeroRush_Stick_Log_BW.zip` | `sdcard-bw` 안의 `SCRIPTS` | [흑백 설명서](MANUAL-BW.ko.md) |
+| **컬러 화면** | [AeroRush_Stick_Log_COLOR.zip](https://github.com/devilcg/aerorush-stick-log/raw/main/download/AeroRush_Stick_Log_COLOR.zip) | `sdcard-color` 안의 `SCRIPTS`, `WIDGETS` | [컬러 설명서](MANUAL.ko.md) |
+| **흑백 화면** | [AeroRush_Stick_Log_BW.zip](https://github.com/devilcg/aerorush-stick-log/raw/main/download/AeroRush_Stick_Log_BW.zip) | `sdcard-bw` 안의 `SCRIPTS` | [흑백 설명서](MANUAL-BW.ko.md) |
 
 두 가지를 같이 넣지 마세요. 영상 만드는 도구 `AeroRush_Stick_Video.html` 은 두 파일에 똑같이 들어 있습니다.
 

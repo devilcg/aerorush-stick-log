@@ -34,12 +34,12 @@ Plain Lua scripts and one offline HTML page. **No firmware change, no app to ins
 
 ## Install
 
-Which file is for your radio? **[Look it up here](docs/CHOOSE.md).** In short, from **[Releases](../../releases/latest)**:
+Which file is for your radio? **[Look it up here](docs/CHOOSE.md).** In short, download one:
 
 | Your screen | Download |
 |---|---|
-| Color (Jumper T22, RadioMaster TX16S ...) | `AeroRush_Stick_Log_COLOR.zip` |
-| Black and white (RadioMaster Pocket, Boxer, Zorro ...) | `AeroRush_Stick_Log_BW.zip` |
+| Color (Jumper T22, RadioMaster TX16S ...) | **[AeroRush_Stick_Log_COLOR.zip](https://github.com/devilcg/aerorush-stick-log/raw/main/download/AeroRush_Stick_Log_COLOR.zip)** |
+| Black and white (RadioMaster Pocket, Boxer, Zorro ...) | **[AeroRush_Stick_Log_BW.zip](https://github.com/devilcg/aerorush-stick-log/raw/main/download/AeroRush_Stick_Log_BW.zip)** |
 
 EdgeTX 2.9 or newer.
 

@@ -6,8 +6,8 @@
 
 | Your screen | Download | Copy to the radio |
 |---|---|---|
-| **Color** | `AeroRush_Stick_Log_COLOR.zip` | `SCRIPTS` and `WIDGETS` from inside `sdcard-color` |
-| **Black and white** | `AeroRush_Stick_Log_BW.zip` | `SCRIPTS` from inside `sdcard-bw` |
+| **Color** | [AeroRush_Stick_Log_COLOR.zip](https://github.com/devilcg/aerorush-stick-log/raw/main/download/AeroRush_Stick_Log_COLOR.zip) | `SCRIPTS` and `WIDGETS` from inside `sdcard-color` |
+| **Black and white** | [AeroRush_Stick_Log_BW.zip](https://github.com/devilcg/aerorush-stick-log/raw/main/download/AeroRush_Stick_Log_BW.zip) | `SCRIPTS` from inside `sdcard-bw` |
 
 Do not install both. The video tool `AeroRush_Stick_Video.html` is the same in both.
 

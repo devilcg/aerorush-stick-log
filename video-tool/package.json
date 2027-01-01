@@ -1,0 +1,9 @@
+{
+  "name": "aerorush-stick-video",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "scripts": {
+    "build": "esbuild src/mb.js --bundle --minify --format=iife --global-name=MB --outfile=src/mb.min.js && node build.mjs"
+  },
+  "devDependencies": { "esbuild": "0.28.2", "mediabunny": "1.66.8" }
+}

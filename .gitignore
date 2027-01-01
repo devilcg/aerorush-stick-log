@@ -1,0 +1,10 @@
+node_modules/
+video-tool/src/mb.min.js
+video-tool/AeroRush_Stick_Video.html
+*.luac
+flights.txt
+mark.txt
+version.txt
+.DS_Store
+._*
+*.zip

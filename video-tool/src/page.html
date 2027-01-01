@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>AERORUSH 스틱 영상 합성</title>
+<style>
+:root{color-scheme:dark;--bg:#15171c;--panel:#1f232b;--line:#39404d;--ink:#f1f3f6;--dim:#a3acbb;--or:#ff7a1a;--onor:#1c0f04;--left:#ffb040;--right:#54c8ff;--bad:#ff6b6b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) 330px;word-break:keep-all}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:12px 20px;background:var(--or);color:var(--onor)}
+h1{font-size:22px;line-height:1.1;margin:0;font-weight:800}
+header p{margin:0;font-size:14px;flex:1}
+button,.file,select{font:inherit;font-weight:600;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);padding:0 14px;cursor:pointer}
+button:hover,.file:hover{border-color:var(--dim)}
+:focus-visible,.file:focus-within{outline:3px solid var(--right);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.file{display:inline-flex;align-items:center;background:var(--onor);border-color:var(--onor);color:#fff}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.go{background:var(--or);border-color:var(--or);color:var(--onor);width:100%}
+main{padding:16px 0 0 20px;display:flex;flex-direction:column;min-height:0}
+#stage{flex:1;min-height:180px;position:relative;display:grid;place-items:center;background:#0c0d10;border-radius:10px;overflow:hidden}
+#stage canvas{position:absolute;max-width:100%;max-height:100%}
+video{display:none}
+#msg{position:absolute;left:12px;top:12px;background:#000a;padding:4px 10px;border-radius:6px;font-size:14px}
+aside{padding:16px 20px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
+legend{font-weight:700;padding:0 0 6px}
+label.r{display:grid;grid-template-columns:92px 1fr;align-items:center;gap:10px;font-size:15px}
+input[type=range]{width:100%;accent-color:var(--or);height:28px}
+input[type=text]{font:inherit;width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);padding:0 12px}
+.ck{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}
+.ck label{display:flex;gap:8px;align-items:center;min-height:36px;font-size:15px}
+.ck input{width:20px;height:20px;accent-color:var(--or)}
+footer{grid-column:1/-1;padding:12px 20px 16px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.bar b{font-variant-numeric:tabular-nums;min-width:120px}
+.bar .sp{flex:1}
+.bar button{min-width:44px;padding:0 11px}
+[hidden]{display:none!important}
+.hs{display:flex;flex-wrap:wrap;gap:8px}.hs button{min-width:60px;padding:0 10px;border-color:#50d282}
+#seek{display:block;margin:0}
+#graph{display:block;width:100%;height:112px;border-radius:8px;background:var(--panel);cursor:ew-resize;touch-action:none}
+.end{position:sticky;bottom:-16px;margin:auto -20px -16px;padding:12px 20px 14px;background:var(--bg);border-top:1px solid var(--line);display:grid;gap:6px}
+small{color:var(--dim);font-size:14px}
+progress{width:100%;height:14px;accent-color:var(--or)}
+#out{font-size:15px;margin:0}
+#out.bad{color:var(--bad)}
+a{color:var(--right)}
+@media(max-width:860px){header p{flex-basis:100%}.end{position:static;margin:0 -16px}html,body{height:auto}body{display:block}main{padding:16px}#stage{height:56vw}aside{padding:4px 16px}footer{padding:12px 16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body.busy header .file,body.busy fieldset,body.busy .bar button[inert],body.busy #graph{opacity:.45}
+</style>
+</head>
+<body>
+<header>
+<h1>AERORUSH 스틱 영상 합성</h1>
+<p>영상과 스틱 기록은 이 컴퓨터 안에서만 처리됩니다.</p>
+<label class="file">1. 비행 영상 열기<input id="fv" type="file" accept="video/*"></label>
+<label class="file">2. 스틱 기록(CSV) 열기<input id="fc" type="file" accept=".csv,text/csv"></label>
+</header>
+<main><div id="stage"><canvas id="view" width="1280" height="720"></canvas><span id="msg"></span></div><video id="vid" playsinline preload="auto"></video></main>
+<aside>
+<fieldset id="hl" hidden><legend>하이라이트</legend>
+<div id="hs" class="hs"></div>
+<label class="r">앞뒤 길이<select id="hw"><option value="5">5초씩</option><option value="10" selected>10초씩</option><option value="15">15초씩</option></select></label>
+<button id="hall">하이라이트만 만들기</button>
+<small id="hn"></small></fieldset>
+<fieldset><legend>스틱 표시</legend>
+<label class="r">조종 모드<select id="mode"><option value="1">모드 1</option><option value="2" selected>모드 2</option><option value="3">모드 3</option><option value="4">모드 4</option></select></label>
+<label class="r">위치<select id="pos"><option value="bc">아래 가운데</option><option value="bl">아래 왼쪽</option><option value="br">아래 오른쪽</option><option value="tc">위 가운데</option><option value="tl">위 왼쪽</option><option value="tr">위 오른쪽</option></select></label>
+<label class="r">디자인<select id="skin"><option value="rush">러쉬 오렌지</option><option value="mono">흰색 심플</option><option value="neon">네온</option></select></label>
+<label class="r">크기<input id="size" type="range" min="50" max="170" value="100"></label>
+<label class="r">배경 진하기<input id="back" type="range" min="0" max="100" value="70"></label>
+<label class="r">이름<input id="name" type="text" maxlength="18" value="AERORUSH"></label>
+<div class="ck">
+<label><input id="oTrail" type="checkbox" checked>스틱 잔상</label><label><input id="oThr" type="checkbox" checked>스로틀 %</label>
+<label><input id="oTime" type="checkbox" checked>비행시간</label><label><input id="oTel" type="checkbox" checked>링크·배터리</label>
+</div></fieldset>
+<fieldset><legend>내보내기</legend>
+<label class="r">형식<select id="fmt"><option value="mp4">영상 + 스틱 (MP4)</option><option value="webm">스틱만, 투명 (WebM)</option></select></label>
+<label class="r">화질<select id="q"><option value="hi">높음</option><option value="max">최고</option></select></label>
+</fieldset>
+<div class="end"><button class="go" id="go" disabled>영상 만들기</button>
+<progress id="pg" max="1" value="0" hidden></progress>
+<p id="out" role="status"></p></div>
+</aside>
+<footer>
+<div class="bar">
+<button id="play">재생</button><b id="tm">0:00.0</b>
+<button id="ts">여기부터</button><button id="te">여기까지</button><small id="tr"></small><span class="sp"></span>
+<button id="auto" disabled>자동으로 맞추기</button><span>직접</span><button data-d="-1">−1초</button><button data-d="-.1">−0.1</button><button data-d="-.0333">−1프레임</button><button data-d=".0333">+1프레임</button><button data-d=".1">+0.1</button><button data-d="1">+1초</button>
+</div>
+<input id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="영상 위치">
+<canvas id="graph" height="112" tabindex="0" aria-label="스틱 기록. 좌우로 끌어 영상과 맞춥니다."></canvas>
+<small>기체에 단 카메라로 찍은 영상은 <b>자동으로 맞추기</b>를 먼저 눌러 보세요. 직접 맞출 때는 기체가 크게 움직이는 순간에 멈춘 다음, 그래프를 좌우로 끌어 같은 움직임을 가운데 주황색 선에 맞추세요.</small>
+</footer>
+<script>/*MB*/</script>
+<script>
+{
+const $=i=>document.getElementById(i),vid=$('vid'),view=$('view'),vx=view.getContext('2d'),graph=$('graph'),gx=graph.getContext('2d');
+let log=null,file=null,dur=30,off=0,trim=[0,30],demoT=0,demoOn=false,busy=null,span=16,url=null;
+
+/* ---------- CSV: EdgeTX SD Logs and the AERORUSH recorder ---------- */
+function parseTime(s){
+  const p=String(s).trim().split(':').map(Number);
+  if(p.some(isNaN)||!p.length)return NaN;
+  return p.reduce((a,b)=>a*60+b,0);
+}
+function parseLog(text){
+  const L=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(l=>l.trim()),h=L[0].split(',').map(s=>s.trim());
+  const at=re=>h.findIndex(x=>re.test(x)),c={t:at(/^time$/i),r:at(/^rud$/i),e:at(/^ele$/i),h:at(/^thr$/i),a:at(/^ail$/i),m:at(/^mode$/i),lq:at(/^(1?RQly|RQly)/i),bat:at(/^RxBt/i)};
+  if([c.t,c.r,c.e,c.h,c.a].some(i=>i<0))throw Error('Time, Rud, Ele, Thr, Ail 열이 없는 파일입니다. EdgeTX 로그 CSV인지 확인해 주세요.');
+  const S=[],M=[];let prev=null,add=0,mode=0;
+  const num=(f,i)=>i<0||f[i]===undefined||!f[i].trim()?null:+f[i];
+  for(let i=1;i<L.length;i++){
+    const f=L[i].split(',');let t=parseTime(f[c.t]);
+    const v=[num(f,c.r),num(f,c.e),num(f,c.h),num(f,c.a)];
+    if(isNaN(t)||v.some(x=>x===null||isNaN(x)))continue;
+    // clock wraps at midnight, or every hour in files re-saved by a spreadsheet (MM:SS.s)
+    if(prev!==null&&t+add<prev-60)add+=f[c.t].split(':').length>2?86400:3600;
+    t+=add;if(prev!==null&&t<=prev)continue;prev=t;
+    if(c.m>=0){const m=+f[c.m]||0;if(m>4)M.push(t);if(m)mode=(m-1)%4+1}      // 5-8: a highlight pressed on the radio
+    S.push([t,...v.map(x=>Math.max(-1,Math.min(1,x/1024))),num(f,c.lq),num(f,c.bat)]);
+  }
+  if(S.length<2)throw Error('읽을 수 있는 스틱 기록이 없습니다.');
+  const t0=S[0][0];for(const s of S)s[0]-=t0;
+  return{S,len:S[S.length-1][0],rate:(S.length-1)/S[S.length-1][0],mode,marks:M.map(t=>t-t0)};
+}
+const find=t=>{let a=0,b=log.S.length-1;while(a<b){const m=(a+b+1)>>1;if(log.S[m][0]<=t)a=m;else b=m-1}return a};
+/* Smooth curve through the samples that never overshoots them (monotone cubic) */
+function stick(t){
+  const S=log.S;if(t<0||t>log.len)return null;
+  const i=Math.min(find(t),S.length-2),A=S[i],B=S[i+1],P=S[i-1]||A,Q=S[i+2]||B,d=B[0]-A[0],u=(t-A[0])/d,o=[t];
+  for(let k=1;k<5;k++){
+    const s=(B[k]-A[k])/d;
+    if(d>1){o[k]=A[k];continue}                       // a pause in the log: hold
+    const s0=A===P?s:(A[k]-P[k])/(A[0]-P[0]),s1=B===Q?s:(Q[k]-B[k])/(Q[0]-B[0]);
+    const lim=(a,b)=>a*b<=0?0:2*a*b/(a+b),m0=lim(s0,s)*d,m1=lim(s,s1)*d,u2=u*u,u3=u2*u;
+    o[k]=(2*u3-3*u2+1)*A[k]+(u3-2*u2+u)*m0+(3*u2-2*u3)*B[k]+(u3-u2)*m1;
+  }
+  o[5]=A[5];o[6]=A[6];return o;
+}
+
+/* ---------- overlay, shared by the preview and the export ---------- */
+const AX=[[1,2,4,3],[1,3,4,2],[4,2,1,3],[4,3,1,2]],NM=['','러더','엘리베이터','스로틀','에일러론'];
+const SK={rush:{l:'#ffb040',r:'#54c8ff',ac:'#ff7a1a',g:0},mono:{l:'#ffffff',r:'#ffffff',ac:'#ffffff',g:0},neon:{l:'#ff4fd8',r:'#37ffd0',ac:'#ffe94a',g:1}};
+const FONT='"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
+const opt=()=>({mode:+$('mode').value,pos:$('pos').value,skin:SK[$('skin').value],size:+$('size').value/100,back:+$('back').value/100,name:$('name').value,trail:$('oTrail').checked,thr:$('oThr').checked,time:$('oTime').checked,tel:$('oTel').checked});
+const mmss=(t,d)=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(d?s.toFixed(1).padStart(4,'0'):String(Math.floor(s)).padStart(2,'0'))};
+/* Thick tail that gets thinner and fades out behind the stick. Each dot first wipes the spot,
+   so that overlapping dots do not add up and the fade stays even at any stick speed. */
+const TAIL=.45;let tc=null;
+function tail(x,lt,ix,iy,px,py,R,col,gx,gy,g){
+  const P=[];for(let i=30;i>=0;i--){const q=stick(lt-i*TAIL/30);if(q)P.push([px(q[ix])-gx+R,py(q[iy])-gy+R,1-i/30])}
+  if(P.length<2)return;
+  const n=Math.ceil(g+2*R);tc??=new OffscreenCanvas(n,n);if(tc.width!=n)tc.width=tc.height=n;
+  const c=tc.getContext('2d');c.clearRect(0,0,n,n);c.fillStyle=col;let moved=0;
+  for(let i=1;i<P.length;i++){
+    const[a,b,f]=P[i-1],[d,e,h]=P[i],len=Math.hypot(d-a,e-b),m=Math.min(60,Math.ceil(len/(R*.14)));if(len<.05)continue;moved+=len;
+    for(let k=0;k<m;k++){const w=k/m,v=f+(h-f)*w,r=R*(.25+.75*v);c.globalAlpha=1;c.globalCompositeOperation='destination-out';c.beginPath();c.arc(a+(d-a)*w,b+(e-b)*w,r,0,7);c.fill();
+      c.globalAlpha=.8*v**1.3;c.globalCompositeOperation='source-over';c.beginPath();c.arc(a+(d-a)*w,b+(e-b)*w,r+.45,0,7);c.fill()}
+  }
+  if(moved>1)x.drawImage(tc,gx-R,gy-R);
+}
+function overlay(x,W,H,lt,o){
+  const u=Math.min(W,H*16/9)/1280*o.size,g=132*u,mid=150*u,pad=14*u,w=g*2+mid+pad*2,h=g+pad*2+20*u,M=22*u;
+  const X=o.pos[1]=='l'?M:o.pos[1]=='r'?W-w-M:(W-w)/2,Y=o.pos[0]=='t'?M:H-h-M,s=log&&stick(lt),A=AX[o.mode-1],K=o.skin;
+  x.save();x.textBaseline='alphabetic';
+  x.fillStyle=`rgba(16,18,24,${o.back})`;x.beginPath();x.roundRect(X,Y,w,h,12*u);x.fill();
+  const gim=(gx0,ix,iy,col)=>{
+    const gy=Y+pad,k=(g-20*u)/2,px=v=>gx0+g/2+v*k,py=v=>gy+g/2-v*k;
+    x.fillStyle='rgba(255,255,255,.07)';x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=1.5*u;x.beginPath();x.roundRect(gx0,gy,g,g,9*u);x.fill();x.stroke();
+    x.strokeStyle='rgba(255,255,255,.18)';x.beginPath();x.moveTo(gx0+g/2,gy+5*u);x.lineTo(gx0+g/2,gy+g-5*u);x.moveTo(gx0+5*u,gy+g/2);x.lineTo(gx0+g-5*u,gy+g/2);x.stroke();
+    x.fillStyle='rgba(255,255,255,.75)';x.font=`500 ${12*u}px ${FONT}`;x.textAlign='center';x.fillText(NM[ix]+' · '+NM[iy],gx0+g/2,gy+g+16*u);
+    if(!s)return;
+    if(K.g){x.shadowColor=col;x.shadowBlur=16*u}
+    if(o.trail)tail(x,lt,ix,iy,px,py,8.5*u,col,gx0,gy,g);
+    x.fillStyle=col;x.beginPath();x.arc(px(s[ix]),py(s[iy]),8.5*u,0,7);x.fill();x.shadowBlur=0;
+    x.fillStyle='#101218';x.beginPath();x.arc(px(s[ix]),py(s[iy]),3*u,0,7);x.fill();
+  };
+  gim(X+pad,A[0],A[1],K.l);gim(X+w-pad-g,A[2],A[3],K.r);
+  const cx=X+w/2,t=s?(s[3]+1)/2:0;x.textAlign='center';
+  const tel=[];if(o.tel&&s){if(s[5]!==null)tel.push('LQ '+Math.round(s[5])+'%');if(s[6])tel.push(s[6].toFixed(1)+'V')}
+  const rows=[o.name&&[19,()=>{x.fillStyle=K.ac;x.font=`800 ${15.5*u}px ${FONT}`;x.fillText(o.name,cx,0,mid-12*u)}],
+    o.thr&&[47,()=>{x.fillStyle='#fff';x.font=`800 ${31*u}px ${FONT}`;x.fillText(Math.round(t*100)+'%',cx,-15*u);x.fillStyle='rgba(255,255,255,.18)';x.fillRect(cx-46*u,-7*u,92*u,6*u);x.fillStyle=K.ac;x.fillRect(cx-46*u,-7*u,92*u*t,6*u)}],
+    o.time&&[24,()=>{x.fillStyle='#fff';x.font=`600 ${17*u}px ${FONT}`;x.fillText(mmss(lt),cx,-2*u)}],
+    tel.length&&[21,()=>{x.fillStyle='rgba(255,255,255,.78)';x.font=`500 ${14*u}px ${FONT}`;x.fillText(tel.join('  '),cx,0,mid-8*u)}]].filter(Boolean);
+  let y=Y+pad+(g-rows.reduce((a,r)=>a+r[0]*u,0))/2;
+  for(const[r,f]of rows){y+=r*u;x.save();x.translate(0,y);f();x.restore()}
+  x.restore();
+}
+
+/* ---------- preview ---------- */
+const now=()=>file?vid.currentTime:demoT;
+function sky(x,W,H,t){                                // sample scene until a video is opened
+  const s=stick(t+off)||[0,0,0,0,0],r=-s[4]*.6,g=x.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#2f7fc4');g.addColorStop(1,'#bfe0f2');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.save();x.translate(W/2,H*.55+s[2]*70);x.rotate(r);x.fillStyle='#5c8a4b';x.fillRect(-W*1.5,60,W*3,H*2);x.fillStyle='#7da564';for(let i=0;i<9;i++)x.fillRect(-W+i*W/4.5-(t*60%(W/4.5)),130+i%3*60,W/8,26);x.restore();
+  x.save();x.translate(W/2,H*.42);x.rotate(-r*.6);x.fillStyle='#f4f5f7';x.beginPath();x.roundRect(-190,-9,380,20,10);x.fill();x.fillStyle='#ff7a1a';x.fillRect(-190,-9,58,20);x.fillRect(132,-9,58,20);x.fillStyle='#dfe3ea';x.beginPath();x.ellipse(0,2,24,32,0,0,7);x.fill();x.fillStyle='#ff7a1a';x.fillRect(-4,-62,8,44);x.fillStyle='#f4f5f7';x.beginPath();x.roundRect(-62,-30,124,9,4);x.fill();x.restore();
+}
+function draw(){
+  const t=now(),W=view.width,H=view.height;
+  if(file){if(vid.readyState>=2)vx.drawImage(vid,0,0,W,H)}else sky(vx,W,H,t);
+  overlay(vx,W,H,t+off,opt());
+  $('tm').textContent=mmss(t,1)+' / '+mmss(dur);
+  if(document.activeElement!==$('seek')||playing())$('seek').value=t/dur*1000;
+  drawGraph(t);showMarks();
+}
+function drawGraph(t){
+  const r=devicePixelRatio||1,W=graph.clientWidth,H=112;if(graph.width!==Math.round(W*r)){graph.width=W*r;graph.height=H*r}
+  gx.setTransform(r,0,0,r,0,0);gx.clearRect(0,0,W,H);
+  const X=s=>W/2+(s-t)*W/span,A=t-span/2,B=t+span/2;
+  gx.fillStyle='rgba(255,122,26,.13)';gx.fillRect(X(trim[0]),0,X(trim[1])-X(trim[0]),H);
+  gx.fillStyle='#8a94a6';gx.font='13px sans-serif';gx.textAlign='center';
+  for(let s=Math.ceil(Math.max(0,A));s<=Math.min(dur,B);s++){gx.fillRect(X(s),H-6,1,6);if(s%2==0)gx.fillText(mmss(s),X(s),H-9)}
+  if(log)for(const[k,c]of[[3,'#ff7a1a'],[1,'#8f9bb0'],[2,'#ffd27a'],[4,'#54c8ff']]){
+    gx.strokeStyle=c;gx.lineWidth=k==3?1.5:2;gx.beginPath();let on=0;
+    for(let p=0;p<=W;p+=1.5){const s=stick(A+p*span/W+off);if(!s){on=0;continue}const y=46-s[k]*38;on?gx.lineTo(p,y):gx.moveTo(p,y);on=1}gx.stroke()}
+  for(const m of log?.marks||[]){const p=X(m-off);gx.fillStyle='#50d282';gx.fillRect(p-1,0,2,H);gx.fillRect(p-1,20,12,9)}
+  gx.fillStyle='#ff7a1a';gx.fillRect(W/2-1.5,0,3,H);
+  gx.textAlign='left';let x=10;for(const[n,c]of[['에일러론','#54c8ff'],['엘리베이터','#ffd27a'],['러더','#8f9bb0'],['스로틀','#ff7a1a']]){gx.fillStyle=c;gx.fillText(n,x,16);x+=gx.measureText(n).width+14}
+}
+const playing=()=>file?!vid.paused:demoOn;
+let last=0;
+function tick(n){if(demoOn&&!file){demoT+=Math.min(.1,(n-last)/1000);if(demoT>dur)demoT=0}last=n;if(playing()&&!busy)draw();requestAnimationFrame(tick)}
+function go(t){t=Math.max(0,Math.min(dur-.001,t));if(file)vid.currentTime=t;else demoT=t;draw()}
+function setOff(v){if(busy)return;off=v;draw()}
+/* Nothing that shapes the result may change while it is being made */
+function lock(b){busy=b;for(const e of document.querySelectorAll('header,fieldset,.bar button:not(#auto),#seek,#graph'))e.inert=!!b;document.body.classList.toggle('busy',!!b);if(b&&!b.auto)$('auto').disabled=true}
+function showTrim(){$('tr').textContent=`${mmss(trim[0],1)} ~ ${mmss(trim[1],1)} (${(trim[1]-trim[0]).toFixed(1)}초)`}
+function say(t,bad){$('out').textContent=t;$('out').className=bad?'bad':''}
+function state(){
+  $('go').disabled=!!(!log||log.demo||!file)&&!($('fmt').value=='webm'&&log&&!log.demo);
+  $('auto').disabled=!file||!log||!!log.demo;
+  $('msg').hidden=!!file&&!log?.demo;
+  $('msg').textContent=!file&&log?.demo?'예시 화면입니다. 영상과 CSV를 열어 주세요.':!file?'스틱 기록을 열었습니다. 이제 영상을 열어 주세요.':'영상을 열었습니다. 이제 스틱 기록(CSV)을 열어 주세요.';
+}
+
+/* ---------- open files ---------- */
+async function openVideo(f){
+  vid.pause();if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);vid.src=url;
+  try{await new Promise((ok,no)=>{vid.onloadeddata=ok;vid.onerror=no})}
+  catch{file=null}
+  if(!vid.videoWidth){file=null;state();draw();return say('이 브라우저에서 열 수 없는 영상입니다. H.264 MP4로 변환해서 다시 열어 주세요.',1)}
+  file=f;dur=vid.duration;view.width=vid.videoWidth;view.height=vid.videoHeight;trim=[0,dur];demoOn=false;$('play').textContent='재생';
+  if(log.demo)off=0;showTrim();state();draw();if($('out').className)say('');
+}
+async function openCsv(f){
+  try{log=parseLog(await f.text())}catch(e){return say(e.message,1)}
+  if(log.mode)$('mode').value=log.mode;off=0;
+  if(!file){dur=log.len;trim=[0,dur];demoT=0;showTrim()}
+  state();draw();say(`기록 ${mmss(log.len)}, 1초에 ${log.rate.toFixed(0)}번 저장된 파일입니다.${log.rate<8?' 기록 간격이 넓어 스틱이 끊겨 보일 수 있습니다. 조종기의 SD Logs 간격을 0.1초로 바꾸거나 AERORUSH 녹화기를 쓰세요.':''}`);
+}
+const route=f=>busy?0:/\.csv$/i.test(f.name)?openCsv(f):openVideo(f);
+$('fv').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f&&!busy)openVideo(f)};   // cleared so the same file can be opened again
+$('fc').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f&&!busy)openCsv(f)};   // cleared so the same file can be opened again
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',async e=>{e.preventDefault();for(const f of e.dataTransfer.files)await route(f)});
+
+/* ---------- highlights ----------
+   Pressed on the radio during the flight. Their place in the video follows the sync. */
+function clips(){                                     // parts to cut; neighbours that overlap become one
+  const w=+$('hw').value,C=[];
+  for(const m of log?.marks||[]){const t=m-off;if(t<0||t>dur)continue;const a=Math.max(0,t-w),b=Math.min(dur,t+w),l=C[C.length-1];l&&a<=l[1]?l[1]=b:C.push([a,b])}
+  return C;
+}
+let hk='';
+function showMarks(){
+  const M=log?.marks||[],k=[M.length,off.toFixed(2),dur,$('hw').value,!!file,!!busy].join();if(k==hk)return;hk=k;
+  $('hl').hidden=!M.length;if(!M.length)return;
+  const inside=m=>m-off>=0&&m-off<=dur,n=clips().length,out=M.filter(m=>!inside(m)).length;
+  $('hs').replaceChildren(...M.map((m,i)=>{const b=document.createElement('button');b.textContent=`${i+1}. ${inside(m)?mmss(m-off+.05):'영상 밖'}`;b.disabled=!inside(m);
+    b.onclick=()=>{if(busy)return;const w=+$('hw').value,t=m-off;trim=[Math.max(0,t-w),Math.min(dur,t+w)];showTrim();go(trim[0])};return b}));
+  $('hall').textContent=n>1?`하이라이트만 영상 ${n}개로 만들기`:'하이라이트만 만들기';$('hall').disabled=!file||!n;
+  $('hn').textContent=!file?'영상을 열고 싱크를 맞춘 뒤 만드세요.':out?'영상 밖에 있는 표시가 있습니다. 싱크를 먼저 맞추세요.':'싱크를 맞춘 뒤 만드세요. 가까운 표시는 한 영상으로 합칩니다.';
+}
+
+/* ---------- controls ---------- */
+$('play').onclick=()=>{if(file)vid.paused?vid.play():vid.pause();else demoOn=!demoOn;setTimeout(()=>$('play').textContent=playing()?'정지':'재생',30)};
+vid.onended=()=>$('play').textContent='재생';vid.onseeked=()=>draw();
+$('seek').oninput=e=>go(e.target.value/1000*dur);
+$('ts').onclick=()=>{if(busy)return;trim[0]=now();if(trim[1]<=trim[0]+.2)trim[1]=dur;showTrim();draw()};
+$('te').onclick=()=>{if(busy)return;trim[1]=now();if(trim[1]<=trim[0]+.2)trim[0]=0;showTrim();draw()};
+for(const b of document.querySelectorAll('[data-d]'))b.onclick=()=>setOff(off+ +b.dataset.d);
+let g0=null;
+graph.onpointerdown=e=>{g0=[e.clientX,off];graph.setPointerCapture(e.pointerId)};
+graph.onpointermove=e=>{if(g0)setOff(g0[1]-(e.clientX-g0[0])*span/graph.clientWidth)};
+graph.onpointerup=graph.onpointercancel=()=>g0=null;
+graph.addEventListener('wheel',e=>{e.preventDefault();span=Math.max(4,Math.min(90,span*(e.deltaY>0?1.2:1/1.2)));draw()},{passive:false});
+graph.onkeydown=e=>{const d={ArrowLeft:.0333,ArrowRight:-.0333}[e.key];if(d){e.preventDefault();setOff(off+d)}};
+addEventListener('keydown',e=>{if(e.code=='Space'&&!/INPUT|SELECT|BUTTON/.test(e.target.tagName)){e.preventDefault();$('play').click()}});
+const keep=['mode','pos','skin','size','back','name','oTrail','oThr','oTime','oTel','q','hw'];
+try{const s=JSON.parse(localStorage.aerorushStick||'{}');for(const k of keep)if(k in s)$(k).type=='checkbox'?$(k).checked=s[k]:$(k).value=s[k]}catch{}
+for(const k of[...keep,'fmt'])$(k).addEventListener('input',()=>{state();draw();try{localStorage.aerorushStick=JSON.stringify(Object.fromEntries(keep.map(k=>[k,$(k).type=='checkbox'?$(k).checked:$(k).value])))}catch{}});
+addEventListener('resize',draw);
+
+/* ---------- auto sync ----------
+   The picture of an onboard camera turns with the aircraft, so its motion follows the sticks.
+   Measure that motion frame by frame, then find the log position whose rudder/elevator/aileron
+   explain it best. Says so instead of guessing when no position clearly stands out. */
+const HZ=25,NF=64,cosT=[],sinT=[];for(let i=0;i<NF;i++){cosT[i]=Math.cos(2*Math.PI*i/NF);sinT[i]=Math.sin(2*Math.PI*i/NF)}
+const rev=[...Array(NF)].map((_,i)=>[0,1,2,3,4,5].reduce((a,b)=>a|(i>>b&1)<<(5-b),0));
+function fft(re,im,o,st,inv){
+  for(let i=0;i<NF;i++){const j=rev[i];if(j>i){const a=o+i*st,b=o+j*st;let t=re[a];re[a]=re[b];re[b]=t;t=im[a];im[a]=im[b];im[b]=t}}
+  for(let n=2;n<=NF;n*=2)for(let i=0;i<NF;i+=n)for(let k=0;k<n/2;k++){
+    const c=cosT[k*NF/n],s=inv?sinT[k*NF/n]:-sinT[k*NF/n],a=o+(i+k)*st,b=a+n/2*st,r=re[b]*c-im[b]*s,m=re[b]*s+im[b]*c;
+    re[b]=re[a]-r;im[b]=im[a]-m;re[a]+=r;im[a]+=m}
+}
+const fft2=(re,im,inv)=>{for(let i=0;i<NF;i++)fft(re,im,i*NF,1,inv);for(let i=0;i<NF;i++)fft(re,im,i,NF,inv)};
+const hann=[...Array(NF)].map((_,i)=>.5-.5*Math.cos(2*Math.PI*i/(NF-1)));
+function half(px,x0){                                  // spectrum of one 64x64 half of a 128x64 frame
+  const re=new Float32Array(NF*NF),im=new Float32Array(NF*NF);let m=0;
+  for(let y=0;y<NF;y++)for(let x=0;x<NF;x++){const p=(y*128+x0+x)*4;m+=re[y*NF+x]=px[p]*.3+px[p+1]*.59+px[p+2]*.11}
+  m/=NF*NF;for(let y=0;y<NF;y++)for(let x=0;x<NF;x++)re[y*NF+x]=(re[y*NF+x]-m)*hann[x]*hann[y];
+  fft2(re,im);return[re,im];
+}
+function shift([ar,ai],[br,bi]){                       // how far the picture moved from b to a
+  const n=NF*NF,re=new Float32Array(n),im=new Float32Array(n);let mx=0;
+  for(let i=0;i<n;i++){re[i]=ar[i]*br[i]+ai[i]*bi[i];im[i]=ai[i]*br[i]-ar[i]*bi[i];mx=Math.max(mx,Math.hypot(re[i],im[i]))}
+  for(let i=0;i<n;i++){const k=1/(Math.hypot(re[i],im[i])+mx*1e-3+1e-9);re[i]*=k;im[i]*=k}
+  fft2(re,im,1);re[0]*=.3;                             // on-screen text never moves: do not let it win
+  const at=(x,y)=>re[(y&63)*NF+(x&63)];let bx=0,by=0,b=-1e9;
+  for(let y=-15;y<16;y++)for(let x=-15;x<16;x++)if(at(x,y)>b){b=at(x,y);bx=x;by=y}
+  const sub=(p,c,q)=>{const d=p-2*c+q;return d?Math.max(-.5,Math.min(.5,.5*(p-q)/d)):0};
+  return[bx+sub(at(bx-1,by),b,at(bx+1,by)),by+sub(at(bx,by-1),b,at(bx,by+1))];
+}
+const resample=(P,t0,n)=>{                             // [[t,a,b,c]...] to an even grid, light smoothing
+  const o=[0,1,2].map(()=>new Float32Array(n));let j=0;
+  for(let i=0;i<n;i++){const t=t0+i/HZ;while(j<P.length-2&&P[j+1][0]<t)j++;const A=P[j],B=P[j+1],u=Math.max(0,Math.min(1,(t-A[0])/(B[0]-A[0]||1)));for(let k=0;k<3;k++)o[k][i]=A[k+1]+(B[k+1]-A[k+1])*u}
+  return smooth(o);
+};
+const smooth=o=>o.map(a=>a.map((v,i)=>((a[i-1]??v)+v+(a[i+1]??v))/3));
+async function motion(from,to,stop,prog){
+  const input=new MB.Input({source:new MB.BlobSource(file),formats:MB.ALL_FORMATS}),tr=await input.getPrimaryVideoTrack();
+  if(!tr||!await tr.canDecode())throw Error('이 영상은 자동으로 읽을 수 없습니다. 그래프를 끌어 직접 맞춰 주세요.');
+  const c=new OffscreenCanvas(128,64),x=c.getContext('2d',{willReadFrequently:true}),mid=new OffscreenCanvas(512,256),mx=mid.getContext('2d'),P=[];
+  x.imageSmoothingQuality=mx.imageSmoothingQuality='high';let pv=null,pt=0,n=0;
+  for await(const s of new MB.VideoSampleSink(tr).samples(from,to)){
+    const t=s.timestamp;
+    if(stop()){s.close();return null}
+    if(pv&&t-pt<.03){s.close();continue}
+    s.draw(mx,0,0,512,256);s.close();x.drawImage(mid,0,0,128,64);
+    const px=x.getImageData(0,0,128,64).data,F=[half(px,0),half(px,64)];
+    if(pv){const l=shift(F[0],pv[0]),r=shift(F[1],pv[1]),k=1/((t-pt)*HZ),q=v=>Math.max(-10,Math.min(10,v*k));P.push([(t+pt)/2,q((l[0]+r[0])/2),q((l[1]+r[1])/2),q((r[1]-l[1])/2)])}
+    pv=F;pt=t;if(++n%12==0){prog((t-from)/(to-from));await new Promise(r=>setTimeout(r))}
+  }
+  return P;
+}
+/* share of the picture motion that the sticks explain at one log position */
+function explain(S,Y,lag,step){
+  const n=Y[0].length,a=Math.max(0,-lag),b=Math.min(n,S[0].length-lag),N=Math.floor((b-a)/step);
+  const sx=[0,0,0],sy=[0,0,0],yy=[0,0,0],xx=new Float64Array(9),xy=new Float64Array(9);
+  for(let i=a;i<b;i+=step){
+    const s0=S[0][i+lag],s1=S[1][i+lag],s2=S[2][i+lag];
+    sx[0]+=s0;sx[1]+=s1;sx[2]+=s2;xx[0]+=s0*s0;xx[1]+=s0*s1;xx[2]+=s0*s2;xx[4]+=s1*s1;xx[5]+=s1*s2;xx[8]+=s2*s2;
+    for(let k=0;k<3;k++){const y=Y[k][i];sy[k]+=y;yy[k]+=y*y;xy[k]+=s0*y;xy[3+k]+=s1*y;xy[6+k]+=s2*y}
+  }
+  const M=Math.ceil((b-a)/step);if(M<20)return-1;
+  const c=(i,j)=>xx[i*3+j]-sx[i]*sx[j]/M,A=c(0,0),B=c(0,1),C=c(0,2),D=c(1,1),E=c(1,2),F=c(2,2),r=(A+D+F)/3*.003+1e-6*M;
+  const a0=A+r,d0=D+r,f0=F+r,i00=d0*f0-E*E,i01=C*E-B*f0,i02=B*E-C*d0,i11=a0*f0-C*C,i12=B*C-a0*E,i22=a0*d0-B*B,det=a0*i00+B*i01+C*i02;
+  let R=0;for(let k=0;k<3;k++){const p=xy[k]-sx[0]*sy[k]/M,q=xy[3+k]-sx[1]*sy[k]/M,w=xy[6+k]-sx[2]*sy[k]/M,v=yy[k]-sy[k]*sy[k]/M;if(v>1e-9)R+=(p*p*i00+q*q*i11+w*w*i22+2*(p*q*i01+p*w*i02+q*w*i12))/det/v}
+  return R/3;
+}
+async function autoSync(stop,prog){
+  const from=trim[0],to=Math.min(trim[1],from+180);
+  if(to-from<10)throw Error('자동으로 맞추려면 비행 구간이 10초 이상 필요합니다.');
+  const P=await motion(from,to,stop,p=>prog(p*.8));if(!P)return null;
+  if(P.length<100)throw Error('영상에서 움직임을 읽지 못했습니다.');
+  const n=Math.floor((P[P.length-1][0]-P[0][0])*HZ),Y=resample(P,P[0][0],n),m=Math.floor(log.len*HZ);
+  const S=smooth([1,2,4].map(k=>Float32Array.from({length:m},(_,i)=>stick(i/HZ)[k])));
+  const need=Math.max(8*HZ,Math.floor(Math.min(n,m)*.6));
+  if(m<need)throw Error('스틱 기록이 너무 짧습니다. 10초 이상이어야 합니다.');
+  const lo=need-n,hi=m-need,R=[];let c=0;
+  for(let L=lo;L<=hi;L+=2){R.push([explain(S,Y,L,2),L]);if(++c%200==0){prog(.8+.2*(L-lo)/(hi-lo+1));await new Promise(r=>setTimeout(r));if(stop())return null}}
+  let best=R.reduce((a,b)=>b[0]>a[0]?b:a);const second=Math.max(0,...R.filter(r=>Math.abs(r[1]-best[1])>HZ).map(r=>r[0]));
+  const f=L=>explain(S,Y,L,1);let L=best[1];for(const d of[-1,1])if(f(best[1]+d)>f(L))L=best[1]+d;
+  const p=f(L-1),q=f(L),r=f(L+1),dd=p-2*q+r,fine=dd<0?Math.max(-.5,Math.min(.5,.5*(p-r)/dd)):0;
+  return{off:(L+fine)/HZ-P[0][0],score:q,second,sure:q>.2&&q-second>.1&&q>second*1.5};
+}
+$('auto').onclick=async()=>{
+  if(busy)return busy.auto&&busy.cancel();
+  let stop=false;vid.pause();$('play').textContent='재생';lock({auto:1,cancel(){stop=true}});$('auto').textContent='취소';$('go').disabled=true;$('pg').hidden=false;$('pg').value=0;say('영상의 움직임과 스틱 기록을 비교하고 있습니다.');
+  try{
+    const r=await autoSync(()=>stop,p=>$('pg').value=p);
+    if(r){$('auto').dataset.r=JSON.stringify(r);
+      if(r.sure){off=r.off;say('자동으로 맞췄습니다. 재생해서 확인하고, 어긋나 보이면 프레임 단추로 조절하세요.')}
+      else say('확실히 맞는 위치를 찾지 못해 싱크를 바꾸지 않았습니다. 이 영상과 기록이 같은 비행인지 확인하고, 그래프를 끌어 직접 맞춰 주세요. 지상에서 찍은 영상은 자동으로 맞출 수 없습니다.',1)}
+    else say('취소했습니다.');
+  }catch(e){say(e.message||String(e),1)}
+  lock(null);$('auto').textContent='자동으로 맞추기';$('pg').hidden=true;state();draw();
+};
+
+/* ---------- export ---------- */
+function save(buf,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
+/* Long clips do not fit in memory: write them straight to a file the user picks. */
+async function pick(name,type,ext){
+  const len=trim[1]-trim[0],size=(file?.size||0)*len/dur;
+  if(part||!window.showSaveFilePicker||(len<120&&size<3e8))return null;      // a part of a batch has no click of its own
+  const h=await showSaveFilePicker({suggestedName:name,types:[{description:'영상',accept:{[type]:[ext]}}]});
+  return await h.createWritable();
+}
+let part='';                                          // file name ending while a batch runs
+async function toMp4(){
+  const o=opt(),W=view.width&~1,H=view.height&~1,c=new OffscreenCanvas(W,H),x=c.getContext('2d'),q=$('q').value=='max'?MB.QUALITY_VERY_HIGH:MB.QUALITY_HIGH;
+  if(!await MB.canEncodeVideo('avc',{width:W,height:H}))throw Error('이 브라우저는 MP4 만들기를 지원하지 않습니다. 최신 크롬이나 엣지에서 열어 주세요.');
+  const name=file.name.replace(/\.[^.]+$/,'')+`_stick${part}.mp4`,disk=await pick(name,'video/mp4','.mp4');
+  const output=new MB.Output({format:new MB.Mp4OutputFormat({fastStart:disk?false:'in-memory'}),target:disk?new MB.StreamTarget(disk,{chunked:true}):new MB.BufferTarget()});
+  const conv=await MB.Conversion.init({input:new MB.Input({source:new MB.BlobSource(file),formats:MB.ALL_FORMATS}),output,tracks:'primary',trim:{start:trim[0],end:trim[1]},
+    video:{codec:'avc',quality:q,forceTranscode:true,processedWidth:W,processedHeight:H,process:s=>{s.draw(x,0,0,W,H);overlay(x,W,H,s.timestamp+trim[0]+off,o);return c}},audio:{codec:'aac'}});
+  if(!conv.isValid)throw Error('이 영상은 변환할 수 없습니다. H.264 MP4로 바꿔서 다시 시도해 주세요.');
+  busy=conv;conv.onProgress=p=>$('pg').value=p;await conv.execute();
+  if(!disk)save(output.target.buffer,name,'video/mp4');
+  return conv.discardedTracks.some(d=>d.track.type=='audio')?' 소리는 이 브라우저에서 변환하지 못해 빠졌습니다.':'';
+}
+async function toWebm(){
+  const o=opt(),W=file?view.width&~1:1920,H=file?view.height&~1:1080,c=new OffscreenCanvas(W,H),x=c.getContext('2d'),fps=30,n=Math.floor((trim[1]-trim[0])*fps);
+  const name=`aerorush_stick${part}.webm`,disk=await pick(name,'video/webm','.webm'),output=new MB.Output({format:new MB.WebMOutputFormat(),target:disk?new MB.StreamTarget(disk,{chunked:true}):new MB.BufferTarget()}),src=new MB.CanvasSource(c,{codec:'vp9',quality:MB.QUALITY_HIGH,alpha:'keep'});
+  output.addVideoTrack(src,{frameRate:fps});await output.start();let stop=false;busy={cancel:async()=>{stop=true}};
+  for(let i=0;i<n;i++){if(stop){await output.cancel();const e=Error();e.name='ConversionCanceledError';throw e}x.clearRect(0,0,W,H);overlay(x,W,H,trim[0]+i/fps+off,o);await src.add(i/fps,1/fps);if(i%10==0){$('pg').value=i/n;await new Promise(r=>setTimeout(r))}}
+  await output.finalize();if(!disk)save(output.target.buffer,name,'video/webm');return'';
+}
+async function make(parts){
+  if(busy){busy.cancel();return}
+  vid.pause();demoOn=false;$('play').textContent='재생';$('go').textContent='취소';$('pg').hidden=false;$('pg').value=0;lock({cancel(){}});
+  const t0=performance.now(),keepTrim=trim;let m='',i=0;
+  try{
+    for(const p of parts||[null]){
+      if(p){trim=p;part='_h'+ ++i}$('pg').value=0;
+      say(`만드는 중입니다${p&&parts.length>1?` (${i}/${parts.length})`:''}. 이 창을 닫지 마세요.`);
+      m=await($('fmt').value=='mp4'?toMp4():toWebm());
+    }
+    const many=parts?.length>1?` 영상 ${parts.length}개입니다. 브라우저가 여러 파일 다운로드를 물으면 허용해 주세요.`:'';
+    say(`완성했습니다. 저장한 폴더(보통 다운로드)를 확인하세요. (${((performance.now()-t0)/1000).toFixed(0)}초 걸림)${many}${m}`)}
+  catch(e){const c=/ConversionCanceled|AbortError/.test(e.name);say(c?'취소했습니다.'+(i>1?` 먼저 끝난 ${i-1}개는 저장됐습니다.`:''):'만들지 못했습니다. '+(e.message||e),!c)}
+  trim=keepTrim;part='';lock(null);$('go').textContent='영상 만들기';$('pg').hidden=true;showTrim();state();draw();
+}
+$('go').onclick=()=>make();
+$('hall').onclick=()=>{if(!busy&&file)make(clips())};
+
+/* ---------- sample log ---------- */
+{const S=[];for(let i=0;i<=600;i++){const t=i/20,b=Math.max(0,Math.sin(t*.7));S.push([t,.35*Math.sin(t*1.3),.55*Math.sin(t*1.7)*b,.15+.55*Math.sin(t*.45),.85*Math.sin(t*2.3)*b,99-i%7,16.6-t/60])}log={S,len:30,rate:20,mode:2,demo:true}}
+demoT=11.4;showTrim();state();draw();requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>

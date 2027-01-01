@@ -34,7 +34,16 @@ Plain Lua scripts and one offline HTML page. **No firmware change, no app to ins
 
 ## Install
 
-1. Download the ZIP from **[Releases](../../releases/latest)** and unpack it.
+Which file is for your radio? **[Look it up here](docs/CHOOSE.md).** In short, from **[Releases](../../releases/latest)**:
+
+| Your screen | Download |
+|---|---|
+| Color (Jumper T22, RadioMaster TX16S ...) | `AeroRush_Stick_Log_COLOR.zip` |
+| Black and white (RadioMaster Pocket, Boxer, Zorro ...) | `AeroRush_Stick_Log_BW.zip` |
+
+EdgeTX 2.9 or newer.
+
+1. Download and unpack the ZIP for your screen.
 2. Connect the radio as **USB Storage** and copy `SCRIPTS` and `WIDGETS` to the top of its storage: from **`sdcard-color`** for color screens, from **`sdcard-bw`** for 128×64 black and white screens (`SCRIPTS` only). Merge the folders.
 3. Eject, then open **SYS → Tools → AERORUSH Sticks → SETUP** and choose the switch you want to record with.
 4. Color radios: turn the radio off and on once. Black and white radios: just leave the tool.
@@ -50,7 +59,8 @@ Setup adds one Special Function to the current model. Nothing else in the model 
 | Jumper T22, EdgeTX 2.12.6 | Recording, replay and setup used on the real radio. Short bench recordings so far, **no long flight yet** |
 | RadioMaster TX16S and TX16S MK3, EdgeTX 2.12.6 | Simulator only |
 | EdgeTX 3.x development version | Simulator only (v0.5) |
-| RadioMaster Pocket and Boxer, EdgeTX 2.12.6 | Simulator only, **not yet tried on a real radio** |
+| RadioMaster Pocket, early EdgeTX 2.10 build | Recording used on the real radio, on the bench. **No flight yet** |
+| RadioMaster Pocket and Boxer, EdgeTX 2.12.6 | Simulator only |
 | Other 128×64 black and white radios | Should work the same way, not tested |
 
 Good to know:

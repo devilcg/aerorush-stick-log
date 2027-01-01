@@ -119,6 +119,8 @@ local function stop(quiet)
   setShmVar(S.SHM, 0)
   if st.dur < 200 then      -- shorter than 2 s: a mis-flick, not a flight
     del(path)
+    if not quiet then playTone(700, 120, 0) end
+    return
   else
     S.append(S.INDEX, "\n" .. S.line(name, st))   -- own line even after a cut-off write
   end

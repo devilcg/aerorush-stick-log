@@ -31,7 +31,14 @@ Lua 스크립트와 오프라인 HTML 한 장이 전부입니다. **펌웨어를
 
 ## 설치와 사용법
 
-[Releases](../../releases/latest)에서 ZIP을 받아 설명서를 따라 하세요: **[컬러 조종기](docs/MANUAL.ko.md)** · **[흑백 조종기](docs/MANUAL-BW.ko.md)**
+**[내 조종기에 맞는 파일 고르기](docs/CHOOSE.ko.md)** — [Releases](../../releases/latest)에서 화면에 맞는 것 하나만 받으세요. EdgeTX 2.9 이상이 필요합니다.
+
+| 내 조종기 화면 | 받을 파일 |
+|---|---|
+| 컬러 (Jumper T22, RadioMaster TX16S 등) | `AeroRush_Stick_Log_COLOR.zip` |
+| 흑백 (RadioMaster Pocket, Boxer, Zorro 등) | `AeroRush_Stick_Log_BW.zip` |
+
+받은 뒤에는 설명서를 따라 하세요: **[컬러 조종기](docs/MANUAL.ko.md)** · **[흑백 조종기](docs/MANUAL-BW.ko.md)**
 
 > ⚠️ **스위치는 프로펠러를 빼고 정하세요.** GPS Rescue처럼 이미 다른 기능이 있는 스위치를 고르면 녹화할 때 그 기능도 함께 작동합니다. 시동 스위치를 추천합니다.
 
@@ -42,7 +49,8 @@ Lua 스크립트와 오프라인 HTML 한 장이 전부입니다. **펌웨어를
 | Jumper T22, EdgeTX 2.12.6 | 실제 조종기에서 녹화, 리플레이, 설정을 써봤습니다. 아직 짧은 책상 위 기록뿐이고 **긴 비행은 확인 전입니다** |
 | RadioMaster TX16S, TX16S MK3 | 시뮬레이터에서만 확인 |
 | EdgeTX 3.x 개발판 | 시뮬레이터에서만 확인 (v0.5) |
-| RadioMaster Pocket, Boxer, EdgeTX 2.12.6 | 시뮬레이터에서만 확인, **실제 조종기는 확인 전입니다** |
+| RadioMaster Pocket, EdgeTX 2.10 초기 빌드 | 실제 조종기로 책상 위에서 녹화해 봤습니다. **비행은 확인 전입니다** |
+| RadioMaster Pocket, Boxer, EdgeTX 2.12.6 | 시뮬레이터에서만 확인 |
 | 그 밖의 128×64 흑백 조종기 | 같은 방식이라 될 것으로 보지만 시험하지 않았습니다 |
 
 자동 싱크는 실내 FPV 비행 하나로 맞춘 것입니다. 비행기나 야외 기체에서 써보신 결과를 Issues에 남겨 주세요.

@@ -1,7 +1,7 @@
 -- TNS|AERORUSH Sticks|TNE
 -- AERORUSH Stick Log tool for black and white radios (128x64, 212x64).
 -- PAGE: next screen. Wheel: choose. ENTER: open. Long ENTER: delete. RTN: back.
-local VER = "v0.8"
+local VER = "v0.8.1"
 local HLEN, RLEN, KEEP = 50, 77, 40
 local MARK = "/SCRIPTS/TOOLS/armark.txt"
 local X = math.floor((LCD_W - 128) / 2)       -- 212 wide screens: same page, centered
@@ -212,6 +212,13 @@ local function findSF()
   return nil, nil, free
 end
 
+-- EdgeTX before 2.10 (and its early 2.10 builds) has one field for "enabled" and "repeat":
+-- active = 1 there means "run once", so nothing would be recorded.
+local function setSF(slot, switch)
+  local both = (model.getCustomFunction(slot) or {}).repetition ~= nil
+  model.setCustomFunction(slot, { switch = switch, func = FUNC_PLAY_SCRIPT, name = "arrec", active = both and 1 or 0, repetition = 0 })
+end
+
 local function readSwitches()
   local s = {}
   for i, n in switches(1) do
@@ -231,7 +238,7 @@ end
 local function saveSwitch()
   if not su.new then return end
   if su.pick == 1 then
-    model.setCustomFunction(su.slot or su.free, { switch = su.new, func = FUNC_PLAY_SCRIPT, name = "arrec", active = 1, repetition = 0 })
+    setSF(su.slot or su.free, su.new)
   else
     if su.f and su.new == su.f.switch then su.err = "Records already!" return end
     local f = io.open(MARK, "w")
@@ -270,7 +277,9 @@ end
 ----------------------------------------------------------------- main
 local function init()
   loadLogs()
-  if #logs == 0 and not findSF() then tab = 3 enterSetup() end
+  local i, f = findSF()
+  if f and (f.repetition or f.active) ~= 0 then setSF(i, f.switch) end   -- "1x" records nothing
+  if #logs == 0 and not f then tab = 3 enterSetup() end
 end
 
 local function run(event)

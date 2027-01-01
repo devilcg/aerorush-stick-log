@@ -1,7 +1,7 @@
 -- AERORUSH Stick Log tool, started by /SCRIPTS/TOOLS/AeroRushLog.lua
 -- Flight list, stick replay, flight report, mascot and one-tap recorder setup.
 local BASE = "/SCRIPTS/TOOLS/AERORUSH/"
-local VER = "v0.8"
+local VER = "v0.8.1"
 -- "tx": always read the source. EdgeTX prefers an old compiled .luac whenever its
 -- date is later than the new file's, which would mix two versions after an update.
 local S = loadScript(BASE .. "stats.lua", "tx")()
@@ -452,6 +452,13 @@ local function findSF()
   return nil, nil, free
 end
 
+-- EdgeTX before 2.10 (and its early 2.10 builds) has one field for "enabled" and "repeat":
+-- active = 1 there means "run once", so nothing would be recorded.
+local function setSF(slot, switch)
+  local both = (model.getCustomFunction(slot) or {}).repetition ~= nil
+  model.setCustomFunction(slot, { switch=switch, func=FUNC_PLAY_SCRIPT, name="arrec", active=both and 1 or 0, repetition=0 })
+end
+
 local function readSwitches()
   local s = {}
   for i, n in switches(1) do
@@ -481,7 +488,7 @@ local function register()
   end
   local slot = setup.slot or setup.free
   if not setup.pick or not slot then return end
-  model.setCustomFunction(slot, { switch=setup.pick, func=FUNC_PLAY_SCRIPT, name="arrec", active=1, repetition=0 })
+  setSF(slot, setup.pick)
   setup.done = setup.done or not setup.slot    -- a changed switch works without a restart
   recSwitch = setup.pick
   enterSetup()
@@ -566,7 +573,8 @@ end
 
 local function init()
   cleanUp()
-  local _, f = findSF()
+  local i, f = findSF()
+  if f and (f.repetition or f.active) ~= 0 then setSF(i, f.switch) end   -- "1x" records nothing
   recSwitch = f and f.switch
   if (getShmVar(S.SHM) or 0) > 0 and recSwitch and getSwitchValue(recSwitch) then R.take() end
   recName = R.file()

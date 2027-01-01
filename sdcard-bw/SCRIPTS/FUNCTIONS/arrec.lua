@@ -74,7 +74,7 @@ local function stop()
   on = false
   if #buf > 0 and not append(buf) then buf = {} return fail() end
   buf = {}
-  if last - t0 < 200 then del(path) return end      -- a switch flipped by mistake
+  if last - t0 < 200 then del(path) playTone(700, 120, 0) return end   -- under 2 s: not kept
   playTone(1900, 80, 40)
   playTone(1200, 80, 0)
 end

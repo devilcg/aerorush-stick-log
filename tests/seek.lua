@@ -1,6 +1,6 @@
 -- extracts seekTo and checks against linear search on a log with a 5 min gap + midnight wrap
-local S=loadfile("sdcard/SCRIPTS/TOOLS/AERORUSH/stats.lua")()
-local src=io.open("sdcard/SCRIPTS/TOOLS/AERORUSH/app.lua"):read("a")
+local S=loadfile("sdcard-color/SCRIPTS/TOOLS/AERORUSH/stats.lua")()
+local src=io.open("sdcard-color/SCRIPTS/TOOLS/AERORUSH/app.lua"):read("a")
 local a=src:find("local function rel(t)",1,true); local b=src:find("local function jump(pos)",1,true)
 local rows,t={},8640000-3000
 for i=0,5999 do rows[i]=t%8640000; t=t+5; if i==2000 then t=t+30000 end end

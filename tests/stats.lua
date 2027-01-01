@@ -1,5 +1,5 @@
 -- Log rows have a fixed length, survive a round trip and carry highlights.
-local S = loadfile("sdcard/SCRIPTS/TOOLS/AERORUSH/stats.lua")()
+local S = loadfile("sdcard-color/SCRIPTS/TOOLS/AERORUSH/stats.lua")()
 assert(#S.HEADER == S.HLEN)
 local st = S.new()
 for i = 0, 99 do

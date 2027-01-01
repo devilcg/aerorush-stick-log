@@ -1,7 +1,8 @@
 # Changelog
 
-## v0.7
+## v0.8
 First public version.
+- Version for black and white radios: RadioMaster Pocket, Boxer and other 128x64 screens
 - Record both sticks with a switch, replay, report, live view, widget and mascot
 - Highlight button, and clips around highlights in the video tool
 - Delete flights on the radio, with a confirmation

@@ -1,7 +1,7 @@
 -- AERORUSH Stick Log tool, started by /SCRIPTS/TOOLS/AeroRushLog.lua
 -- Flight list, stick replay, flight report, mascot and one-tap recorder setup.
 local BASE = "/SCRIPTS/TOOLS/AERORUSH/"
-local VER = "v0.7"
+local VER = "v0.8"
 -- "tx": always read the source. EdgeTX prefers an old compiled .luac whenever its
 -- date is later than the new file's, which would mix two versions after an update.
 local S = loadScript(BASE .. "stats.lua", "tx")()

@@ -2,7 +2,8 @@
 
 [한국어](README.ko.md) · by **AERORUSH FPV** (Cheonan · Asan FPV drone team)
 
-Record your stick movement on an EdgeTX color radio, replay it on the radio, and put it on your flight video.
+Record your stick movement on an EdgeTX radio, replay it on the radio, and put it on your flight video.
+For color radios and for black and white ones such as the RadioMaster Pocket and Boxer.
 Plain Lua scripts and one offline HTML page. **No firmware change, no app to install, nothing is uploaded.**
 
 | Flights | Replay | Live |
@@ -10,6 +11,8 @@ Plain Lua scripts and one offline HTML page. **No firmware change, no app to ins
 | <img src="docs/radio-flights.png" width="270" alt="Flight list with dates, duration, highlight flags and delete buttons"> | <img src="docs/radio-replay.png" width="270" alt="Stick replay with fading trails and a timeline with highlight marks"> | <img src="docs/radio-live.png" width="270" alt="Live stick view with fading trails"> |
 
 <img src="docs/video-tool.png" width="840" alt="Video tool: sticks over a video, highlight list and sync graph">
+
+<img src="docs/radio-bw.png" width="640" alt="Black and white version: flight list, replay and setup">
 
 *Radio screenshots come from the EdgeTX simulator with made-up flights; the video background is generated.*
 
@@ -32,13 +35,13 @@ Plain Lua scripts and one offline HTML page. **No firmware change, no app to ins
 ## Install
 
 1. Download the ZIP from **[Releases](../../releases/latest)** and unpack it.
-2. Connect the radio as **USB Storage** and copy `SCRIPTS` and `WIDGETS` from the `sdcard` folder to the top of its storage. Merge the folders.
-3. Eject, then open **SYS → Tools → AERORUSH Sticks → SETUP**. Move the switch you want to record with and tap **USE THIS SWITCH**.
-4. Turn the radio off and on once.
+2. Connect the radio as **USB Storage** and copy `SCRIPTS` and `WIDGETS` to the top of its storage: from **`sdcard-color`** for color screens, from **`sdcard-bw`** for 128×64 black and white screens (`SCRIPTS` only). Merge the folders.
+3. Eject, then open **SYS → Tools → AERORUSH Sticks → SETUP** and choose the switch you want to record with.
+4. Color radios: turn the radio off and on once. Black and white radios: just leave the tool.
 
 > ⚠️ **Choose the switch with the propellers off.** A switch that already does something, such as GPS Rescue, keeps doing it while it also records. The arm switch is a good choice.
 
-Setup adds one Special Function to the current model. Nothing else in the model is changed. To remove everything, see the [manual](docs/MANUAL.ko.md) (Korean).
+Setup adds one Special Function to the current model. Nothing else in the model is changed. To remove everything, see the manual for [color](docs/MANUAL.ko.md) or [black and white](docs/MANUAL-BW.ko.md) radios (Korean).
 
 ## Status
 
@@ -47,12 +50,14 @@ Setup adds one Special Function to the current model. Nothing else in the model 
 | Jumper T22, EdgeTX 2.12.6 | Recording, replay and setup used on the real radio. Short bench recordings so far, **no long flight yet** |
 | RadioMaster TX16S and TX16S MK3, EdgeTX 2.12.6 | Simulator only |
 | EdgeTX 3.x development version | Simulator only (v0.5) |
-| Black and white radios | Not supported. Their *SD Logs* files work in the video tool |
+| RadioMaster Pocket and Boxer, EdgeTX 2.12.6 | Simulator only, **not yet tried on a real radio** |
+| Other 128×64 black and white radios | Should work the same way, not tested |
 
 Good to know:
 - The time between samples is usually 60–80 ms on a real T22, now and then 0.3 s. Every row has its own time, so the overlay does not drift.
 - If the radio loses power while recording, the last 4 seconds or so are lost.
-- Other tools, such as ExpressLRS, pause the recording while they are open.
+- The black and white version has the recorder, highlights, list, delete, replay and live view. Report, widget, mascot and fading trails are for color radios. Opening its tool pauses the recording.
+- On color radios, other tools, such as ExpressLRS, pause the recording while they are open.
 - Auto sync needs a camera on the aircraft and at least 10 seconds of flight. It was tuned on one indoor FPV flight, so **reports from planes and outdoor quads are welcome**.
 - The video tool opens what the browser can play. Convert AVI files from analog DVRs to H.264 MP4 first.
 - The radio app is in English, the video tool is in Korean for now.

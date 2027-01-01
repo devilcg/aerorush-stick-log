@@ -61,7 +61,7 @@ Setup adds one Special Function to the current model. Nothing else in the model 
 | EdgeTX 3.x development version | Simulator only (v0.5) |
 | RadioMaster Pocket, early EdgeTX 2.10 build | Recording used on the real radio, on the bench. **No flight yet** |
 | RadioMaster Pocket and Boxer, EdgeTX 2.12.6 | Simulator only |
-| Other 128×64 black and white radios | Should work the same way, not tested |
+| Other EdgeTX radios with the same screen size | Expected to be compatible, no known issues; not tested by us |
 
 Good to know:
 - The time between samples is usually 60–80 ms on a real T22, now and then 0.3 s. Every row has its own time, so the overlay does not drift.

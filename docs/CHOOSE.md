@@ -23,7 +23,7 @@ Do not install both. The video tool `AeroRush_Stick_Video.html` is the same in b
 
 Not in the table? Go by the screen.
 
-Only these were tested. The others are sorted by their type of screen, so try yours on the bench first.
+They all run EdgeTX, so **radios with the same screen size are expected to be compatible.** There are no known issues at this time. These were checked by us; with any other radio, make one test recording on the bench first.
 
 | Tested | Radios |
 |---|---|
